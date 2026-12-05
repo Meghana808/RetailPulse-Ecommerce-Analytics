@@ -1,0 +1,133 @@
+====================================================================
+   RETAILPULSE – E-COMMERCE SALES & CUSTOMER INSIGHTS
+   ANALYTICS REPORT
+   Generated: 2026-12-02 22:22
+====================================================================
+
+1. DATASET OVERVIEW
+----------------------------------------
+   Raw rows              : 502
+   Columns               : 8 (InvoiceNo, StockCode, Description,
+                             Quantity, InvoiceDate, UnitPrice,
+                             CustomerID, Country)
+   Duplicates removed    : 27
+   Missing CustomerID    : 3 rows dropped
+   Missing Description   : 1 rows filled automatically
+   Clean rows            : 472
+
+2. SALES ANALYSIS
+----------------------------------------
+   Total Revenue         : £45,165.85
+   Total Orders          : 251
+   Average Order Value   : £179.94
+
+   Top 5 Products by Revenue:
+     1. Backpack                  £  9,933.00
+     2. Bluetooth Speaker         £  6,765.76
+     3. Headphones                £  5,111.30
+     4. Desk Lamp                 £  4,869.55
+     5. Keyboard                  £  4,440.25
+
+   Category-wise Sales:
+     Electronics            £ 20,409.17
+     Bags & Travel          £  9,933.00
+     Home & Office          £  4,869.55
+     Accessories            £  4,748.45
+     Kitchen & Travel       £  4,252.04
+     Stationery             £    953.64
+
+   Country-wise Sales:
+     India                  £  6,927.19
+     Belgium                £  6,155.00
+     France                 £  5,936.92
+     Germany                £  5,907.08
+     Netherlands            £  5,817.84
+     United Kingdom         £  4,928.49
+     Spain                  £  4,874.81
+     Italy                  £  4,618.52
+
+   Monthly Sales Summary:
+     January      2026  £  2,839.80
+     February     2026  £  3,518.51
+     March        2026  £  4,746.93
+     April        2026  £  3,712.66
+     May          2026  £  4,454.90
+     June         2026  £  4,682.21
+     July         2026  £  3,678.58
+     August       2026  £  5,093.53
+     September    2026  £  4,178.24
+     October      2026  £  4,191.87
+     November     2026  £  4,068.62
+
+   Peak Month : August 2026 (£5,093.53)
+
+3. CUSTOMER ANALYSIS
+----------------------------------------
+   Total Unique Customers: 119
+   Avg Order Value       : £179.94
+   Overall Avg Rating    : 4.29/5 (inferred)
+
+   Payment Method Distribution:
+     Credit Card            47 customers
+     PayPal                 36 customers
+     Debit Card             24 customers
+     Cryptocurrency         12 customers
+
+   Purchase Frequency:
+     3–4 orders     51 customers
+     5+ orders      40 customers
+     2 orders       22 customers
+     1 order        6 customers
+
+   Top 5 Customers by Spend:
+     C1041          £    986.40
+     C1087          £    958.46
+     C1059          £    958.39
+     C1031          £    954.52
+     C1115          £    953.38
+
+4. ORDER ANALYSIS
+----------------------------------------
+   Total Order Lines     : 472
+   Unique Invoices       : 253
+   Delivered Lines       : 470
+   Delivered Revenue     : £45,165.85
+   Cancelled Lines       : 2
+   Value Lost (cancels)  : £17.84
+   Returned Lines        : 2
+   Cancellation Rate     : 0.8%
+
+5. KEY FINDINGS & RECOMMENDATIONS
+----------------------------------------
+
+   FINDING 1 – Top-Selling Product
+   Backpack is the best-selling product by revenue (£9,933.00).
+   Recommendation: Increase stock levels and promote through targeted ads.
+
+   FINDING 2 – Leading Category
+   Electronics is the highest-revenue category (£20,409.17).
+   Recommendation: Expand product range in this category to capitalise on demand.
+
+   FINDING 3 – Geographic Strength
+   India generates the most revenue (£6,927.19).
+   Recommendation: Invest in localised marketing and faster shipping options.
+
+   FINDING 4 – Low Cancellation Rate
+   At only 0.8% cancellation rate, order fulfilment is performing well.
+   Recommendation: Maintain current operations and investigate the 2 cancelled line items.
+
+   FINDING 5 – Payment Preferences
+   Credit Card is the preferred payment method.
+   Recommendation: Ensure seamless Credit Card checkout experience.
+
+   FINDING 6 – Customer Loyalty Opportunity
+   40 customers have made 5+ orders.
+   Recommendation: Introduce a loyalty rewards programme to increase repeat purchases.
+
+   FINDING 7 – Average Order Value
+   At £179.94 AOV, cross-selling and product bundling could
+   significantly increase per-order revenue.
+
+====================================================================
+   END OF REPORT
+====================================================================

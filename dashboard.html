@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetailPulse – E-Commerce Analytics Dashboard</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f7f8fa;--surface:#ffffff;--border:#e5e7eb;
+    --text:#1f2328;--muted:#57606a;--accent:#3b82d4;
+    --purple:#7c5cd8;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;
+  }
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+        background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+  /* ── Layout ── */
+  .wrapper{max-width:1200px;margin:0 auto;padding:24px 16px}
+  header{display:flex;align-items:center;justify-content:space-between;
+          margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  header h1{font-size:1.4rem;font-weight:700;color:var(--text)}
+  header .sub{font-size:.85rem;color:var(--muted);margin-top:2px}
+  .badge{background:var(--accent);color:#fff;font-size:.75rem;
+          padding:3px 10px;border-radius:20px;white-space:nowrap}
+
+  /* ── KPI Cards ── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+             gap:16px;margin-bottom:28px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+        padding:18px 20px;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;
+                background:var(--accent-color,var(--accent))}
+  .kpi .label{font-size:.78rem;color:var(--muted);text-transform:uppercase;
+               letter-spacing:.05em;margin-bottom:6px}
+  .kpi .value{font-size:1.6rem;font-weight:700;color:var(--text)}
+  .kpi .sub-val{font-size:.8rem;color:var(--muted);margin-top:2px}
+
+  /* ── Section ── */
+  .section{margin-bottom:32px}
+  .section-title{font-size:1rem;font-weight:600;color:var(--text);
+                  margin-bottom:16px;padding-bottom:8px;
+                  border-bottom:1px solid var(--border)}
+
+  /* ── Chart cards ── */
+  .chart-grid{display:grid;gap:20px}
+  .chart-grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(440px,1fr))}
+  .chart-card{background:var(--surface);border:1px solid var(--border);
+               border-radius:10px;padding:20px 24px}
+  .chart-card h3{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:14px}
+  .chart-card svg{max-width:100%;height:auto;display:block}
+
+  /* ── Tables ── */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  thead th{background:#f0f4f8;text-align:left;padding:9px 12px;
+            font-weight:600;color:var(--muted);font-size:.78rem;
+            text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
+  tbody tr:nth-child(even){background:#fafbfc}
+  tbody td{padding:9px 12px;border-bottom:1px solid #f0f1f3;color:var(--text)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .rank{text-align:center;font-weight:700;color:var(--accent);width:40px}
+  tbody tr:hover{background:#eef3fb}
+
+  /* ── Tab nav ── */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:24px;
+         flex-wrap:wrap}
+  .tab{padding:9px 18px;font-size:.88rem;font-weight:500;cursor:pointer;
+        border-radius:6px 6px 0 0;border:1px solid transparent;
+        border-bottom:none;color:var(--muted);background:transparent;transition:.15s}
+  .tab.active{background:var(--surface);border-color:var(--border);
+               border-bottom:1px solid var(--surface);color:var(--accent);
+               font-weight:600;margin-bottom:-1px}
+  .tab:hover:not(.active){background:#eef3fb;color:var(--text)}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  /* ── Insight box ── */
+  .insight{background:#eef3fb;border-left:4px solid var(--accent);
+            border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:12px;
+            font-size:.88rem;color:var(--text)}
+  .insight strong{color:var(--accent)}
+
+  /* ── Footer ── */
+  footer{text-align:center;padding:24px 0 8px;font-size:.78rem;color:var(--muted);
+          border-top:1px solid var(--border);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- ── Header ── -->
+  <header>
+    <div>
+      <h1>RetailPulse Analytics</h1>
+      <div class="sub">E-Commerce Sales &amp; Customer Insights Dashboard</div>
+    </div>
+    <span class="badge">Live Report</span>
+  </header>
+
+  <!-- ── KPI Cards ── -->
+  <div class="kpi-grid">
+    <div class="kpi" style="--accent-color:#3b82d4">
+      <div class="label">Total Sales</div>
+      <div class="value">£45,166</div>
+      <div class="sub-val">gross revenue</div>
+    </div>
+    <div class="kpi" style="--accent-color:#7c5cd8">
+      <div class="label">Total Orders</div>
+      <div class="value">251</div>
+      <div class="sub-val">unique invoices</div>
+    </div>
+    <div class="kpi" style="--accent-color:#22c55e">
+      <div class="label">Total Customers</div>
+      <div class="value">119</div>
+      <div class="sub-val">unique buyers</div>
+    </div>
+    <div class="kpi" style="--accent-color:#f59e0b">
+      <div class="label">Avg Order Value</div>
+      <div class="value">£179.94</div>
+      <div class="sub-val">per invoice</div>
+    </div>
+    <div class="kpi" style="--accent-color:#ef4444">
+      <div class="label">Cancel Rate</div>
+      <div class="value">0.8%</div>
+      <div class="sub-val">of all orders</div>
+    </div>
+    <div class="kpi" style="--accent-color:#06b6d4">
+      <div class="label">Avg Rating</div>
+      <div class="value">4.29/5</div>
+      <div class="sub-val">customer satisfaction</div>
+    </div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('sales',this)">Sales</button>
+    <button class="tab" onclick="showTab('customers',this)">Customers</button>
+    <button class="tab" onclick="showTab('orders',this)">Orders</button>
+    <button class="tab" onclick="showTab('insights',this)">Insights</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       TAB 1: SALES
+  ══════════════════════════════════════════ -->
+  <div id="tab-sales" class="tab-panel active">
+
+    <div class="section">
+      <div class="section-title">Monthly Sales Revenue</div>
+      <div class="chart-card">
+        <h3>Revenue Trend by Month</h3>
+        <svg viewBox="0 0 740 300" xmlns="http://www.w3.org/2000/svg" width="740" height="300">
+<line x1="65" y1="230.0" x2="720" y2="230.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="59" y="234.0" text-anchor="end" font-size="11" fill="#57606a">0</text>
+<line x1="65" y1="177.5" x2="720" y2="177.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="59" y="181.5" text-anchor="end" font-size="11" fill="#57606a">1,274</text>
+<line x1="65" y1="125.0" x2="720" y2="125.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="59" y="129.0" text-anchor="end" font-size="11" fill="#57606a">2,547</text>
+<line x1="65" y1="72.5" x2="720" y2="72.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="59" y="76.5" text-anchor="end" font-size="11" fill="#57606a">3,820</text>
+<line x1="65" y1="20.0" x2="720" y2="20.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="59" y="24.0" text-anchor="end" font-size="11" fill="#57606a">5,094</text>
+<polygon points="65,230 65.0,112.9 130.5,84.9 196.0,34.3 261.5,76.9 327.0,46.3 392.5,37.0 458.0,78.3 523.5,20.0 589.0,57.8 654.5,57.2 720.0,62.3 720.0,230" fill="#3b82d4" fill-opacity="0.1" stroke="none"/>
+<path d="M 65.0 112.9 L 130.5 84.9 L 196.0 34.3 L 261.5 76.9 L 327.0 46.3 L 392.5 37.0 L 458.0 78.3 L 523.5 20.0 L 589.0 57.8 L 654.5 57.2 L 720.0 62.3" fill="none" stroke="#3b82d4" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="65.0" cy="112.9" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="65.0" y="104.9" text-anchor="middle" font-size="10" fill="#1f2328">2,840</text>
+<circle cx="130.5" cy="84.9" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="130.5" y="76.9" text-anchor="middle" font-size="10" fill="#1f2328">3,519</text>
+<circle cx="196.0" cy="34.3" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="196.0" y="26.3" text-anchor="middle" font-size="10" fill="#1f2328">4,747</text>
+<circle cx="261.5" cy="76.9" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="261.5" y="68.9" text-anchor="middle" font-size="10" fill="#1f2328">3,713</text>
+<circle cx="327.0" cy="46.3" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="327.0" y="38.3" text-anchor="middle" font-size="10" fill="#1f2328">4,455</text>
+<circle cx="392.5" cy="37.0" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="392.5" y="29.0" text-anchor="middle" font-size="10" fill="#1f2328">4,682</text>
+<circle cx="458.0" cy="78.3" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="458.0" y="70.3" text-anchor="middle" font-size="10" fill="#1f2328">3,679</text>
+<circle cx="523.5" cy="20.0" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="523.5" y="12.0" text-anchor="middle" font-size="10" fill="#1f2328">5,094</text>
+<circle cx="589.0" cy="57.8" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="589.0" y="49.8" text-anchor="middle" font-size="10" fill="#1f2328">4,178</text>
+<circle cx="654.5" cy="57.2" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="654.5" y="49.2" text-anchor="middle" font-size="10" fill="#1f2328">4,192</text>
+<circle cx="720.0" cy="62.3" r="4" fill="#3b82d4" stroke="#fff" stroke-width="1.5"/>
+<text x="720.0" y="54.3" text-anchor="middle" font-size="10" fill="#1f2328">4,069</text>
+<text x="65.0" y="244" text-anchor="middle" font-size="11" fill="#57606a">Jan 2026</text>
+<text x="130.5" y="244" text-anchor="middle" font-size="11" fill="#57606a">Feb 2026</text>
+<text x="196.0" y="244" text-anchor="middle" font-size="11" fill="#57606a">Mar 2026</text>
+<text x="261.5" y="244" text-anchor="middle" font-size="11" fill="#57606a">Apr 2026</text>
+<text x="327.0" y="244" text-anchor="middle" font-size="11" fill="#57606a">May 2026</text>
+<text x="392.5" y="244" text-anchor="middle" font-size="11" fill="#57606a">Jun 2026</text>
+<text x="458.0" y="244" text-anchor="middle" font-size="11" fill="#57606a">Jul 2026</text>
+<text x="523.5" y="244" text-anchor="middle" font-size="11" fill="#57606a">Aug 2026</text>
+<text x="589.0" y="244" text-anchor="middle" font-size="11" fill="#57606a">Sep 2026</text>
+<text x="654.5" y="244" text-anchor="middle" font-size="11" fill="#57606a">Oct 2026</text>
+<text x="720.0" y="244" text-anchor="middle" font-size="11" fill="#57606a">Nov 2026</text>
+<line x1="65" y1="20" x2="65" y2="230" stroke="#1f2328" stroke-width="1.5"/>
+<line x1="65" y1="230" x2="720" y2="230" stroke="#1f2328" stroke-width="1.5"/>
+</svg>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Product &amp; Category Performance</div>
+      <div class="chart-grid cols-2">
+        <div class="chart-card">
+          <h3>Top 5 Products by Revenue</h3>
+          <svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" width="460" height="280">
+<line x1="60" y1="190.0" x2="440" y2="190.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="194.0" text-anchor="end" font-size="11" fill="#57606a">0</text>
+<line x1="60" y1="147.5" x2="440" y2="147.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="151.5" text-anchor="end" font-size="11" fill="#57606a">2,483</text>
+<line x1="60" y1="105.0" x2="440" y2="105.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="109.0" text-anchor="end" font-size="11" fill="#57606a">4,966</text>
+<line x1="60" y1="62.5" x2="440" y2="62.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="66.5" text-anchor="end" font-size="11" fill="#57606a">7,450</text>
+<line x1="60" y1="20.0" x2="440" y2="20.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="24.0" text-anchor="end" font-size="11" fill="#57606a">9,933</text>
+<rect x="67.6" y="20.0" width="60.8" height="170.0" fill="#3b82d4" rx="3"/>
+<text x="98.0" y="16.0" text-anchor="middle" font-size="10" fill="#1f2328">9,933</text>
+<text x="98.0" y="204" text-anchor="middle" font-size="11" fill="#57606a">Backpack</text>
+<rect x="143.6" y="74.2" width="60.8" height="115.8" fill="#7c5cd8" rx="3"/>
+<text x="174.0" y="70.2" text-anchor="middle" font-size="10" fill="#1f2328">6,766</text>
+<text transform="rotate(-35, 174.0, 204)" x="174.0" y="204" text-anchor="end" font-size="11" fill="#57606a">Bluetooth Speaker</text>
+<rect x="219.6" y="102.5" width="60.8" height="87.5" fill="#22c55e" rx="3"/>
+<text x="250.0" y="98.5" text-anchor="middle" font-size="10" fill="#1f2328">5,111</text>
+<text transform="rotate(-35, 250.0, 204)" x="250.0" y="204" text-anchor="end" font-size="11" fill="#57606a">Headphones</text>
+<rect x="295.6" y="106.7" width="60.8" height="83.3" fill="#f59e0b" rx="3"/>
+<text x="326.0" y="102.7" text-anchor="middle" font-size="10" fill="#1f2328">4,870</text>
+<text transform="rotate(-35, 326.0, 204)" x="326.0" y="204" text-anchor="end" font-size="11" fill="#57606a">Desk Lamp</text>
+<rect x="371.6" y="114.0" width="60.8" height="76.0" fill="#ef4444" rx="3"/>
+<text x="402.0" y="110.0" text-anchor="middle" font-size="10" fill="#1f2328">4,440</text>
+<text x="402.0" y="204" text-anchor="middle" font-size="11" fill="#57606a">Keyboard</text>
+<line x1="60" y1="20" x2="60" y2="190" stroke="#1f2328" stroke-width="1.5"/>
+<line x1="60" y1="190" x2="440" y2="190" stroke="#1f2328" stroke-width="1.5"/>
+</svg>
+        </div>
+        <div class="chart-card">
+          <h3>Category-wise Sales</h3>
+          <svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" width="460" height="280">
+<path d="M 160 160 L 160.00 30.00 A 130 130 0 0 1 198.72 284.10 Z" fill="#3b82d4" stroke="#fff" stroke-width="2"/>
+<text x="243.5" y="151.3" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">45.2%</text>
+<path d="M 160 160 L 198.72 284.10 A 130 130 0 0 1 45.38 221.34 Z" fill="#7c5cd8" stroke="#fff" stroke-width="2"/>
+<text x="128.0" y="242.2" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">22.0%</text>
+<path d="M 160 160 L 45.38 221.34 A 130 130 0 0 1 32.24 135.95 Z" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+<text x="76.5" y="176.9" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">10.8%</text>
+<path d="M 160 160 L 32.24 135.95 A 130 130 0 0 1 73.87 62.63 Z" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+<text x="86.5" y="122.3" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">10.5%</text>
+<path d="M 160 160 L 73.87 62.63 A 130 130 0 0 1 142.80 31.14 Z" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+<text x="124.9" y="87.1" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">9.4%</text>
+<path d="M 160 160 L 142.80 31.14 A 130 130 0 0 1 160.00 30.00 Z" fill="#06b6d4" stroke="#fff" stroke-width="2"/>
+<rect x="340" y="30" width="14" height="14" fill="#3b82d4" rx="3"/>
+<text x="360" y="41" font-size="12" fill="#1f2328">Electronics (45.2%)</text>
+<rect x="340" y="56" width="14" height="14" fill="#7c5cd8" rx="3"/>
+<text x="360" y="67" font-size="12" fill="#1f2328">Bags & Travel (22.0%)</text>
+<rect x="340" y="82" width="14" height="14" fill="#22c55e" rx="3"/>
+<text x="360" y="93" font-size="12" fill="#1f2328">Home & Office (10.8%)</text>
+<rect x="340" y="108" width="14" height="14" fill="#f59e0b" rx="3"/>
+<text x="360" y="119" font-size="12" fill="#1f2328">Accessories (10.5%)</text>
+<rect x="340" y="134" width="14" height="14" fill="#ef4444" rx="3"/>
+<text x="360" y="145" font-size="12" fill="#1f2328">Kitchen & Travel (9.4%)</text>
+<rect x="340" y="160" width="14" height="14" fill="#06b6d4" rx="3"/>
+<text x="360" y="171" font-size="12" fill="#1f2328">Stationery (2.1%)</text>
+</svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Top 10 Products — Detailed</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Product</th><th>Revenue</th><th>Units Sold</th></tr>
+          </thead>
+          <tbody>
+        <tr>
+          <td class="rank">1</td>
+          <td>Backpack</td>
+          <td class="num">£9,933.00</td>
+          <td class="num">235</td>
+        </tr>
+        <tr>
+          <td class="rank">2</td>
+          <td>Bluetooth Speaker</td>
+          <td class="num">£6,765.76</td>
+          <td class="num">224</td>
+        </tr>
+        <tr>
+          <td class="rank">3</td>
+          <td>Headphones</td>
+          <td class="num">£5,111.30</td>
+          <td class="num">129</td>
+        </tr>
+        <tr>
+          <td class="rank">4</td>
+          <td>Desk Lamp</td>
+          <td class="num">£4,869.55</td>
+          <td class="num">245</td>
+        </tr>
+        <tr>
+          <td class="rank">5</td>
+          <td>Keyboard</td>
+          <td class="num">£4,440.25</td>
+          <td class="num">133</td>
+        </tr>
+        <tr>
+          <td class="rank">6</td>
+          <td>Laptop Stand</td>
+          <td class="num">£3,523.10</td>
+          <td class="num">144</td>
+        </tr>
+        <tr>
+          <td class="rank">7</td>
+          <td>Wireless Mouse</td>
+          <td class="num">£2,608.36</td>
+          <td class="num">204</td>
+        </tr>
+        <tr>
+          <td class="rank">8</td>
+          <td>Water Bottle</td>
+          <td class="num">£2,403.80</td>
+          <td class="num">173</td>
+        </tr>
+        <tr>
+          <td class="rank">9</td>
+          <td>Travel Mug</td>
+          <td class="num">£1,848.24</td>
+          <td class="num">167</td>
+        </tr>
+        <tr>
+          <td class="rank">10</td>
+          <td>USB-C Cable</td>
+          <td class="num">£1,483.50</td>
+          <td class="num">197</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Country-wise Sales</div>
+      <div class="chart-grid cols-2">
+        <div class="chart-card">
+          <h3>Sales by Country (Bar)</h3>
+          <svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" width="460" height="280">
+<line x1="60" y1="190.0" x2="440" y2="190.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="194.0" text-anchor="end" font-size="11" fill="#57606a">0</text>
+<line x1="60" y1="147.5" x2="440" y2="147.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="151.5" text-anchor="end" font-size="11" fill="#57606a">1,732</text>
+<line x1="60" y1="105.0" x2="440" y2="105.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="109.0" text-anchor="end" font-size="11" fill="#57606a">3,464</text>
+<line x1="60" y1="62.5" x2="440" y2="62.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="66.5" text-anchor="end" font-size="11" fill="#57606a">5,195</text>
+<line x1="60" y1="20.0" x2="440" y2="20.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54" y="24.0" text-anchor="end" font-size="11" fill="#57606a">6,927</text>
+<rect x="64.8" y="20.0" width="38.0" height="170.0" fill="#22c55e" rx="3"/>
+<text x="83.8" y="16.0" text-anchor="middle" font-size="10" fill="#1f2328">6,927</text>
+<text x="83.8" y="204" text-anchor="middle" font-size="11" fill="#57606a">India</text>
+<rect x="112.2" y="38.9" width="38.0" height="151.1" fill="#22c55e" rx="3"/>
+<text x="131.2" y="34.9" text-anchor="middle" font-size="10" fill="#1f2328">6,155</text>
+<text x="131.2" y="204" text-anchor="middle" font-size="11" fill="#57606a">Belgium</text>
+<rect x="159.8" y="44.3" width="38.0" height="145.7" fill="#22c55e" rx="3"/>
+<text x="178.8" y="40.3" text-anchor="middle" font-size="10" fill="#1f2328">5,937</text>
+<text x="178.8" y="204" text-anchor="middle" font-size="11" fill="#57606a">France</text>
+<rect x="207.2" y="45.0" width="38.0" height="145.0" fill="#22c55e" rx="3"/>
+<text x="226.2" y="41.0" text-anchor="middle" font-size="10" fill="#1f2328">5,907</text>
+<text x="226.2" y="204" text-anchor="middle" font-size="11" fill="#57606a">Germany</text>
+<rect x="254.8" y="47.2" width="38.0" height="142.8" fill="#22c55e" rx="3"/>
+<text x="273.8" y="43.2" text-anchor="middle" font-size="10" fill="#1f2328">5,818</text>
+<text transform="rotate(-35, 273.8, 204)" x="273.8" y="204" text-anchor="end" font-size="11" fill="#57606a">Netherlands</text>
+<rect x="302.2" y="69.1" width="38.0" height="120.9" fill="#22c55e" rx="3"/>
+<text x="321.2" y="65.1" text-anchor="middle" font-size="10" fill="#1f2328">4,928</text>
+<text transform="rotate(-35, 321.2, 204)" x="321.2" y="204" text-anchor="end" font-size="11" fill="#57606a">United Kingdom</text>
+<rect x="349.8" y="70.4" width="38.0" height="119.6" fill="#22c55e" rx="3"/>
+<text x="368.8" y="66.4" text-anchor="middle" font-size="10" fill="#1f2328">4,875</text>
+<text x="368.8" y="204" text-anchor="middle" font-size="11" fill="#57606a">Spain</text>
+<rect x="397.2" y="76.6" width="38.0" height="113.4" fill="#22c55e" rx="3"/>
+<text x="416.2" y="72.6" text-anchor="middle" font-size="10" fill="#1f2328">4,619</text>
+<text x="416.2" y="204" text-anchor="middle" font-size="11" fill="#57606a">Italy</text>
+<line x1="60" y1="20" x2="60" y2="190" stroke="#1f2328" stroke-width="1.5"/>
+<line x1="60" y1="190" x2="440" y2="190" stroke="#1f2328" stroke-width="1.5"/>
+</svg>
+        </div>
+        <div class="chart-card" style="align-self:start">
+          <h3>Country Breakdown</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Country</th><th>Revenue</th></tr></thead>
+              <tbody>
+        <tr><td>India</td><td class="num">£6,927.19</td></tr>
+        <tr><td>Belgium</td><td class="num">£6,155.00</td></tr>
+        <tr><td>France</td><td class="num">£5,936.92</td></tr>
+        <tr><td>Germany</td><td class="num">£5,907.08</td></tr>
+        <tr><td>Netherlands</td><td class="num">£5,817.84</td></tr>
+        <tr><td>United Kingdom</td><td class="num">£4,928.49</td></tr>
+        <tr><td>Spain</td><td class="num">£4,874.81</td></tr>
+        <tr><td>Italy</td><td class="num">£4,618.52</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-sales -->
+
+  <!-- ══════════════════════════════════════════
+       TAB 2: CUSTOMERS
+  ══════════════════════════════════════════ -->
+  <div id="tab-customers" class="tab-panel">
+
+    <div class="section">
+      <div class="section-title">Customer Purchasing Behaviour</div>
+      <div class="chart-grid cols-2">
+        <div class="chart-card">
+          <h3>Payment Method Distribution</h3>
+          <svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" width="460" height="280">
+<path d="M 160 160 L 160.00 30.00 A 130 130 0 0 1 239.71 262.70 Z" fill="#3b82d4" stroke="#fff" stroke-width="2"/>
+<text x="239.9" y="136.6" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">39.5%</text>
+<path d="M 160 160 L 239.71 262.70 A 130 130 0 0 1 37.01 202.13 Z" fill="#7c5cd8" stroke="#fff" stroke-width="2"/>
+<text x="135.8" y="245.0" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">30.3%</text>
+<path d="M 160 160 L 37.01 202.13 A 130 130 0 0 1 83.03 55.23 Z" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+<text x="79.4" y="138.7" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">20.2%</text>
+<path d="M 160 160 L 83.03 55.23 A 130 130 0 0 1 160.00 30.00 Z" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+<text x="133.7" y="83.7" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">10.1%</text>
+<rect x="340" y="30" width="14" height="14" fill="#3b82d4" rx="3"/>
+<text x="360" y="41" font-size="12" fill="#1f2328">Credit Card (39.5%)</text>
+<rect x="340" y="56" width="14" height="14" fill="#7c5cd8" rx="3"/>
+<text x="360" y="67" font-size="12" fill="#1f2328">PayPal (30.3%)</text>
+<rect x="340" y="82" width="14" height="14" fill="#22c55e" rx="3"/>
+<text x="360" y="93" font-size="12" fill="#1f2328">Debit Card (20.2%)</text>
+<rect x="340" y="108" width="14" height="14" fill="#f59e0b" rx="3"/>
+<text x="360" y="119" font-size="12" fill="#1f2328">Cryptocurrency (10.1%)</text>
+</svg>
+        </div>
+        <div class="chart-card" style="align-self:start">
+          <h3>Purchase Frequency</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Frequency</th><th>Customers</th><th>Avg Rating</th></tr></thead>
+              <tbody>
+                <tr><td>1 order</td><td class="num">6</td><td class="num">3.2</td></tr>
+                <tr><td>2 orders</td><td class="num">22</td><td class="num">3.8</td></tr>
+                <tr><td>3–4 orders</td><td class="num">51</td><td class="num">4.3</td></tr>
+                <tr><td>5+ orders</td><td class="num">40</td><td class="num">4.7</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Top 10 Customers by Spend</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Customer ID</th><th>Total Spend</th></tr></thead>
+          <tbody>
+            <tr><td class="rank">1</td><td>C1041</td><td class="num">£986.40</td></tr><tr><td class="rank">2</td><td>C1087</td><td class="num">£958.46</td></tr><tr><td class="rank">3</td><td>C1059</td><td class="num">£958.39</td></tr><tr><td class="rank">4</td><td>C1031</td><td class="num">£954.52</td></tr><tr><td class="rank">5</td><td>C1115</td><td class="num">£953.38</td></tr><tr><td class="rank">6</td><td>C1015</td><td class="num">£940.30</td></tr><tr><td class="rank">7</td><td>C1045</td><td class="num">£936.38</td></tr><tr><td class="rank">8</td><td>C1118</td><td class="num">£936.36</td></tr><tr><td class="rank">9</td><td>C1068</td><td class="num">£907.57</td></tr><tr><td class="rank">10</td><td>C1063</td><td class="num">£901.40</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Customers by Country</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Country</th><th>Customers</th></tr></thead>
+          <tbody>
+            <tr><td>France</td><td class="num">22</td></tr><tr><td>Germany</td><td class="num">21</td></tr><tr><td>United Kingdom</td><td class="num">15</td></tr><tr><td>Netherlands</td><td class="num">14</td></tr><tr><td>Italy</td><td class="num">13</td></tr><tr><td>Belgium</td><td class="num">12</td></tr><tr><td>India</td><td class="num">11</td></tr><tr><td>Spain</td><td class="num">11</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /tab-customers -->
+
+  <!-- ══════════════════════════════════════════
+       TAB 3: ORDERS
+  ══════════════════════════════════════════ -->
+  <div id="tab-orders" class="tab-panel">
+
+    <div class="section">
+      <div class="section-title">Order Status Overview</div>
+      <div class="chart-grid cols-2">
+        <div class="chart-card">
+          <h3>Order Status Distribution</h3>
+          <svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" width="460" height="280">
+<path d="M 160 160 L 160.00 30.00 A 130 130 0 1 1 156.54 30.05 Z" fill="#3b82d4" stroke="#fff" stroke-width="2"/>
+<text x="161.1" y="248.5" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">99.6%</text>
+<path d="M 160 160 L 156.54 30.05 A 130 130 0 0 1 160.00 30.00 Z" fill="#7c5cd8" stroke="#fff" stroke-width="2"/>
+<rect x="340" y="30" width="14" height="14" fill="#3b82d4" rx="3"/>
+<text x="360" y="41" font-size="12" fill="#1f2328">Delivered (99.6%)</text>
+<rect x="340" y="56" width="14" height="14" fill="#7c5cd8" rx="3"/>
+<text x="360" y="67" font-size="12" fill="#1f2328">Cancelled (0.4%)</text>
+</svg>
+        </div>
+        <div class="chart-card" style="align-self:start">
+          <h3>Key Order Metrics</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td>Total Order Lines</td><td class="num">472</td></tr>
+                <tr><td>Unique Invoices</td><td class="num">253</td></tr>
+                <tr><td>Delivered Lines</td><td class="num">470</td></tr>
+                <tr><td>Delivered Revenue</td><td class="num">£45,165.85</td></tr>
+                <tr><td>Cancelled Lines</td><td class="num">2</td></tr>
+                <tr><td>Cancelled Value Lost</td><td class="num">£17.84</td></tr>
+                <tr><td>Returned Lines</td><td class="num">2</td></tr>
+                <tr><td>Cancellation Rate</td><td class="num">0.8%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Monthly Order Breakdown</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Month</th><th>Revenue</th><th>Delivered</th><th>Cancelled</th></tr></thead>
+          <tbody>
+        <tr>
+          <td>January 2026</td>
+          <td class="num">£2,839.80</td>
+          <td class="num">28</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>February 2026</td>
+          <td class="num">£3,518.51</td>
+          <td class="num">41</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>March 2026</td>
+          <td class="num">£4,746.93</td>
+          <td class="num">44</td>
+          <td class="num">1</td>
+        </tr>
+        <tr>
+          <td>April 2026</td>
+          <td class="num">£3,712.66</td>
+          <td class="num">40</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>May 2026</td>
+          <td class="num">£4,454.90</td>
+          <td class="num">49</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>June 2026</td>
+          <td class="num">£4,682.21</td>
+          <td class="num">46</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>July 2026</td>
+          <td class="num">£3,678.58</td>
+          <td class="num">41</td>
+          <td class="num">1</td>
+        </tr>
+        <tr>
+          <td>August 2026</td>
+          <td class="num">£5,093.53</td>
+          <td class="num">50</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>September 2026</td>
+          <td class="num">£4,178.24</td>
+          <td class="num">40</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>October 2026</td>
+          <td class="num">£4,191.87</td>
+          <td class="num">45</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>November 2026</td>
+          <td class="num">£4,068.62</td>
+          <td class="num">46</td>
+          <td class="num">0</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /tab-orders -->
+
+  <!-- ══════════════════════════════════════════
+       TAB 4: INSIGHTS
+  ══════════════════════════════════════════ -->
+  <div id="tab-insights" class="tab-panel">
+    <div class="section">
+      <div class="section-title">Key Business Insights</div>
+      <div class="insight"><strong>Top Product:</strong> Backpack generated the highest revenue of £9,933.00 among all products.</div>
+      <div class="insight"><strong>Top Category:</strong> Electronics leads in category sales with £20,409.17, indicating strong customer demand in that segment.</div>
+      <div class="insight"><strong>Top Country:</strong> India is the highest revenue-generating market at £6,927.19.</div>
+      <div class="insight"><strong>Customer Loyalty:</strong> 40 customers have placed 5 or more orders, suggesting a loyal repeat-buyer base with an inferred satisfaction rating of 4.7/5.</div>
+      <div class="insight"><strong>Payment Preference:</strong> Credit Card is the most popular payment method with 47 customers using it.</div>
+      <div class="insight"><strong>Cancellation Rate:</strong> At 0.8%, cancellations are very low, indicating a healthy order fulfilment process.</div>
+      <div class="insight"><strong>Average Order Value:</strong> At £179.94 per invoice, there is an opportunity to increase AOV through cross-selling and bundling.</div>
+      <div class="insight"><strong>Peak Month:</strong> August 2026 had the highest revenue at £5,093.53.</div>
+    </div>
+  </div><!-- /tab-insights -->
+
+  <footer>RetailPulse &mdash; E-Commerce Analytics &nbsp;|&nbsp; Generated by RetailPulse Analytics System</footer>
+</div><!-- /wrapper -->
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

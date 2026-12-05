@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RetailPulse – AI Business Intelligence 2027</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#1a1d2e;--surface2:#222638;--border:#2d3250;
+  --text:#e2e8f0;--muted:#8892a4;--accent:#4f8ef7;--accent2:#7c5cd8;
+  --green:#22c55e;--amber:#f59e0b;--red:#ef4444;--teal:#06b6d4;
+  --sidebar:260px;
+}
+html,body{height:100%;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+/* ── Sidebar ── */
+#sb{position:fixed;top:0;left:0;width:var(--sidebar);height:100vh;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;z-index:100}
+.sb-logo{padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sb-logo .ico{width:40px;height:40px;background:linear-gradient(135deg,#4f8ef7,#7c5cd8);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sb-logo .brand{font-weight:700;font-size:.95rem;color:#fff;line-height:1.2}
+.sb-logo .brand small{font-size:.7rem;color:var(--muted);font-weight:400}
+.sb-grp{padding:12px 0 4px}
+.sb-grp-lbl{padding:4px 18px 6px;font-size:.64rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted)}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;
+  color:#a0aab8;font-size:.84rem;font-weight:500;border-left:3px solid transparent;transition:.15s}
+.sb-item:hover{background:#1f2440;color:#fff}
+.sb-item.active{background:linear-gradient(90deg,#1f2f5a,#1a1d2e);color:var(--accent);border-left-color:var(--accent)}
+.sb-item .ic{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--accent2);color:#fff;border-radius:10px;
+  padding:1px 7px;font-size:.68rem;font-weight:700}
+.sb-link{margin-top:auto;padding:16px 18px;border-top:1px solid var(--border)}
+.sb-link a{color:var(--muted);font-size:.78rem;text-decoration:none;display:flex;align-items:center;gap:6px}
+.sb-link a:hover{color:var(--accent)}
+
+/* ── Main ── */
+#main{margin-left:var(--sidebar);min-height:100vh;display:flex;flex-direction:column}
+#topbar{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--border);
+  height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+#topbar h2{font-size:.95rem;font-weight:700;color:var(--text)}
+.tb-right{display:flex;align-items:center;gap:14px}
+#conn{display:flex;align-items:center;gap:6px;font-size:.76rem;padding:4px 12px;border-radius:20px;
+  background:#0d2d1a;color:#22c55e;border:1px solid #166534;font-weight:500}
+#conn.off{background:#2d0d0d;color:#ef4444;border-color:#7f1d1d}
+#conn .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+#content{flex:1;padding:28px}
+
+/* ── Sections ── */
+.sec{display:none}.sec.on{display:block}
+.pg-title{font-size:1.25rem;font-weight:700;margin-bottom:3px}
+.pg-sub{font-size:.82rem;color:var(--muted);margin-bottom:22px}
+.disclaimer{background:#1a1f2e;border:1px solid #2d3250;border-left:4px solid var(--amber);
+  border-radius:0 8px 8px 0;padding:10px 16px;font-size:.8rem;color:#d1a94a;margin-bottom:20px}
+
+/* ── Loading ── */
+.ld{display:flex;align-items:center;gap:10px;padding:48px;justify-content:center;color:var(--muted)}
+.sp{width:22px;height:22px;border:3px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-box{background:#2d1515;border:1px solid #7f1d1d;border-radius:8px;padding:16px 20px;
+  color:#ef4444;margin:16px 0}
+
+/* ── KPI cards ── */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--kc,var(--accent))}
+.kpi .kl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kpi .kv{font-size:1.6rem;font-weight:700;line-height:1.1}
+.kpi .ks{font-size:.74rem;color:var(--muted);margin-top:4px}
+
+/* ── Charts ── */
+.ch-row{display:grid;gap:18px;margin-bottom:18px}
+.ch-row.c2{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
+.ch-row.c3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.ch-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px 22px}
+.ch-card h3{font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:14px}
+.ch-card canvas{max-height:300px}
+
+/* ── Tables ── */
+.tw{overflow-x:auto}
+.rt{width:100%;border-collapse:collapse;font-size:.82rem}
+.rt thead th{background:#151824;text-align:left;padding:9px 13px;font-weight:600;
+  color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;
+  border-bottom:2px solid var(--border)}
+.rt tbody tr:nth-child(even){background:#1c1f30}
+.rt tbody td{padding:9px 13px;border-bottom:1px solid #1e2235;color:var(--text)}
+.rt tbody tr:hover{background:#1f2440}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.rk{text-align:center;font-weight:700;color:var(--accent);width:36px}
+
+/* ── Trend badge ── */
+.trend{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:12px;
+  font-size:.72rem;font-weight:700;white-space:nowrap}
+.trend.up{background:#0d2d1a;color:#22c55e}
+.trend.down{background:#2d0d0d;color:#ef4444}
+.trend.flat{background:#1a1d2e;color:#8892a4}
+
+/* ── Risk cards ── */
+.risk-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:20px}
+.risk-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.risk-card.high{border-top:3px solid var(--red)}
+.risk-card.medium{border-top:3px solid var(--amber)}
+.risk-card.low{border-top:3px solid var(--green)}
+.risk-title{font-weight:700;font-size:.9rem;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.risk-impact{font-size:.82rem;color:var(--muted);margin-bottom:8px}
+.risk-action{font-size:.82rem;background:#151824;border-radius:6px;padding:8px 12px;
+  color:#94a3b8;border-left:3px solid var(--accent)}
+.sev{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:10px}
+.sev.High{background:#450a0a;color:#ef4444}
+.sev.Medium{background:#451a03;color:#f59e0b}
+.sev.Low{background:#0d2d1a;color:#22c55e}
+
+/* ── Recommendation cards ── */
+.rec-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.rec-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.rec-card.High{border-left:4px solid var(--red)}
+.rec-card.Medium{border-left:4px solid var(--amber)}
+.rec-card.Low{border-left:4px solid var(--green)}
+.rec-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+  border-radius:50%;background:var(--accent2);color:#fff;font-size:.72rem;font-weight:700;margin-right:6px}
+.rec-title{font-weight:700;font-size:.9rem;margin-bottom:6px}
+.rec-reason{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.rec-action{font-size:.8rem;background:#151824;border-radius:6px;padding:8px 12px;
+  color:#94a3b8;border-left:3px solid var(--green)}
+.rec-cat{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:10px;
+  background:#1f2440;color:var(--accent);margin-left:auto}
+
+/* ── Overview special ── */
+.ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:900px){.ov-grid{grid-template-columns:1fr}}
+.ov-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.ov-card h3{font-size:.88rem;font-weight:700;margin-bottom:12px;color:var(--accent)}
+.ov-row{display:flex;justify-content:space-between;font-size:.85rem;padding:5px 0;border-bottom:1px solid var(--border)}
+.ov-row:last-child{border:none}
+.ov-row .label{color:var(--muted)}
+.ov-row .val{font-weight:600}
+.risk-meter{margin:12px 0}
+.risk-bar-bg{height:10px;background:#1a1d2e;border-radius:5px;overflow:hidden}
+.risk-bar-fill{height:100%;border-radius:5px;transition:width .8s ease}
+
+/* ── Forecast badge ── */
+.fc-banner{background:linear-gradient(135deg,#1a1f3a,#0f1830);border:1px solid #2d3f6e;
+  border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:20px;
+  align-items:center}
+.fc-banner .fc-stat{text-align:center}
+.fc-banner .fc-stat .fv{font-size:1.4rem;font-weight:700;color:var(--accent)}
+.fc-banner .fc-stat .fl{font-size:.72rem;color:var(--muted);text-transform:uppercase;margin-top:3px}
+
+/* ── Footer ── */
+footer{text-align:center;padding:20px;font-size:.74rem;color:var(--muted);
+  border-top:1px solid var(--border);background:var(--surface)}
+</style>
+</head>
+<body>
+
+<nav id="sb">
+  <div class="sb-logo">
+    <div class="ico">🧠</div>
+    <div class="brand">RetailPulse BI<small>AI Analytics 2027</small></div>
+  </div>
+
+  <div class="sb-grp">
+    <div class="sb-grp-lbl">Business Intelligence</div>
+    <div class="sb-item active" onclick="nav('overview')" id="n-overview"><span class="ic">📊</span>Business Overview</div>
+    <div class="sb-item" onclick="nav('history')" id="n-history"><span class="ic">📈</span>Historical Analysis</div>
+    <div class="sb-item" onclick="nav('products')" id="n-products"><span class="ic">📦</span>Product Performance</div>
+    <div class="sb-item" onclick="nav('customers')" id="n-customers"><span class="ic">👥</span>Customer Insights</div>
+    <div class="sb-item" onclick="nav('orders')" id="n-orders"><span class="ic">🚚</span>Order Analysis</div>
+  </div>
+
+  <div class="sb-grp">
+    <div class="sb-grp-lbl">Predictive Analytics 2027</div>
+    <div class="sb-item" onclick="nav('forecast')" id="n-forecast"><span class="ic">🔮</span>Revenue Forecast</div>
+    <div class="sb-item" onclick="nav('demand')" id="n-demand"><span class="ic">📉</span>Product Demand</div>
+    <div class="sb-item" onclick="nav('catforecast')" id="n-catforecast"><span class="ic">🗂️</span>Category Forecast</div>
+    <div class="sb-item" onclick="nav('custpred')" id="n-custpred"><span class="ic">🔄</span>Customer Behaviour</div>
+  </div>
+
+  <div class="sb-grp">
+    <div class="sb-grp-lbl">Intelligence</div>
+    <div class="sb-item" onclick="nav('risk')" id="n-risk"><span class="ic">⚠️</span>Risk Analysis</div>
+    <div class="sb-item" onclick="nav('recs')" id="n-recs"><span class="ic">🤖</span>AI Recommendations<span class="sb-badge" id="rec-badge">—</span></div>
+  </div>
+
+  <div class="sb-link">
+    <a href="index.html">↩ Back to Analytics Dashboard</a>
+  </div>
+</nav>
+
+<div id="main">
+  <div id="topbar">
+    <h2 id="tb-title">Business Overview</h2>
+    <div class="tb-right">
+      <span style="font-size:.76rem;color:var(--muted)" id="ts"></span>
+      <div id="conn" class="off"><div class="dot"></div><span id="conn-t">Connecting…</span></div>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ═══ OVERVIEW ═══ -->
+    <div id="s-overview" class="sec on">
+      <div class="pg-title">📊 Business Overview</div>
+      <div class="pg-sub">Complete snapshot of historical performance and 2027 AI predictions from live dataset.</div>
+      <div id="ov-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="ov-body" style="display:none">
+        <div class="kpi-row" id="ov-kpis"></div>
+        <div class="ov-grid">
+          <div class="ov-card">
+            <h3>📅 Historical Performance</h3>
+            <div id="ov-hist"></div>
+          </div>
+          <div class="ov-card">
+            <h3>🔮 2027 AI Forecast Summary</h3>
+            <div id="ov-fc"></div>
+          </div>
+          <div class="ov-card">
+            <h3>⚠️ Risk Overview</h3>
+            <div id="ov-risk"></div>
+          </div>
+          <div class="ov-card">
+            <h3>🤖 AI Intelligence Summary</h3>
+            <div id="ov-ai"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ HISTORICAL ANALYSIS ═══ -->
+    <div id="s-history" class="sec">
+      <div class="pg-title">📈 Historical Sales Analysis</div>
+      <div class="pg-sub">What happened — actual sales data from the RetailPulse dataset.</div>
+      <div id="hist-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="hist-body" style="display:none">
+        <div class="kpi-row" id="hist-kpis"></div>
+        <div class="ch-row c2">
+          <div class="ch-card"><h3>Monthly Sales Revenue</h3><canvas id="ch-hist-monthly"></canvas></div>
+          <div class="ch-card"><h3>Category Revenue Breakdown</h3><canvas id="ch-hist-cat"></canvas></div>
+        </div>
+        <div class="ch-row c2">
+          <div class="ch-card"><h3>Top 5 Products by Revenue</h3><canvas id="ch-hist-prod"></canvas></div>
+          <div class="ch-card"><h3>Country-wise Revenue</h3><canvas id="ch-hist-country"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PRODUCT PERFORMANCE ═══ -->
+    <div id="s-products" class="sec">
+      <div class="pg-title">📦 Product Performance</div>
+      <div class="pg-sub">Best-selling and lowest-performing products from historical data.</div>
+      <div id="prod-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="prod-body" style="display:none">
+        <div class="ch-row c2">
+          <div class="ch-card"><h3>Top 10 by Revenue</h3><canvas id="ch-prod-rev"></canvas></div>
+          <div class="ch-card"><h3>Top 10 by Quantity Sold</h3><canvas id="ch-prod-qty"></canvas></div>
+        </div>
+        <div class="ch-card" style="margin-bottom:18px">
+          <h3>Product Revenue Table</h3>
+          <div class="tw"><table class="rt" id="prod-tbl"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CUSTOMER INSIGHTS ═══ -->
+    <div id="s-customers" class="sec">
+      <div class="pg-title">👥 Customer Insights</div>
+      <div class="pg-sub">Purchasing behaviour, top spenders, payment methods and satisfaction.</div>
+      <div id="cust-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="cust-body" style="display:none">
+        <div class="kpi-row" id="cust-kpis"></div>
+        <div class="ch-row c3">
+          <div class="ch-card"><h3>Purchase Frequency</h3><canvas id="ch-c-freq"></canvas></div>
+          <div class="ch-card"><h3>Payment Methods</h3><canvas id="ch-c-pay"></canvas></div>
+          <div class="ch-card"><h3>Customers by Country</h3><canvas id="ch-c-country"></canvas></div>
+        </div>
+        <div class="ch-card"><h3>Top 10 Customers by Spend</h3>
+          <div class="tw"><table class="rt" id="cust-tbl"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ORDER ANALYSIS ═══ -->
+    <div id="s-orders" class="sec">
+      <div class="pg-title">🚚 Order Analysis</div>
+      <div class="pg-sub">Delivered, cancelled and returned orders — fulfilment health.</div>
+      <div id="ord-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="ord-body" style="display:none">
+        <div class="kpi-row" id="ord-kpis"></div>
+        <div class="ch-row c2">
+          <div class="ch-card"><h3>Order Status Distribution</h3><canvas id="ch-ord-status"></canvas></div>
+          <div class="ch-card"><h3>Monthly Delivered vs Cancelled</h3><canvas id="ch-ord-monthly"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ REVENUE FORECAST ═══ -->
+    <div id="s-forecast" class="sec">
+      <div class="pg-title">🔮 2027 Revenue Forecast</div>
+      <div class="pg-sub">AI-powered monthly revenue predictions using Linear Regression and Moving Average.</div>
+      <div class="disclaimer">⚠️ <strong>Forecast Disclaimer:</strong> These are statistical estimates based on historical patterns. Actual 2027 results depend on market conditions, competition and business decisions. Never treat predicted values as guaranteed facts.</div>
+      <div id="fc-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="fc-body" style="display:none">
+        <div class="fc-banner" id="fc-banner"></div>
+        <div class="ch-card" style="margin-bottom:18px">
+          <h3>Historical Revenue vs 2027 LR Forecast vs 2027 MA Forecast</h3>
+          <canvas id="ch-fc-main" style="max-height:360px"></canvas>
+        </div>
+        <div class="ch-row c2">
+          <div class="ch-card"><h3>2027 Monthly Forecast (Linear Regression)</h3><canvas id="ch-fc-lr"></canvas></div>
+          <div class="ch-card"><h3>2027 Monthly Forecast (Moving Average)</h3><canvas id="ch-fc-ma"></canvas></div>
+        </div>
+        <div class="ch-card"><h3>Forecast Comparison Table</h3>
+          <div class="tw"><table class="rt" id="fc-tbl"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PRODUCT DEMAND ═══ -->
+    <div id="s-demand" class="sec">
+      <div class="pg-title">📉 Product Demand Forecast</div>
+      <div class="pg-sub">Which products are growing, stable or declining — with 2027 demand estimates.</div>
+      <div class="disclaimer">⚠️ Demand forecasts are trend-based estimates. Inventory decisions should consider supplier lead times and market conditions.</div>
+      <div id="dem-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="dem-body" style="display:none">
+        <div class="ch-row c2">
+          <div class="ch-card"><h3>Top 5 Products – 2027 Forecast Demand</h3><canvas id="ch-dem-top"></canvas></div>
+          <div class="ch-card"><h3>Product Trend Distribution</h3><canvas id="ch-dem-trend"></canvas></div>
+        </div>
+        <div class="ch-card"><h3>All Products – Demand Forecast &amp; Trend</h3>
+          <div class="tw"><table class="rt" id="dem-tbl"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CATEGORY FORECAST ═══ -->
+    <div id="s-catforecast" class="sec">
+      <div class="pg-title">🗂️ Category Performance Forecast</div>
+      <div class="pg-sub">Historical category performance and 2027 AI projections.</div>
+      <div class="disclaimer">⚠️ Category forecasts use linear trend extrapolation. Results are estimates only.</div>
+      <div id="cfc-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="cfc-body" style="display:none">
+        <div class="ch-row c2">
+          <div class="ch-card"><h3>Historical Category Revenue</h3><canvas id="ch-cfc-hist"></canvas></div>
+          <div class="ch-card"><h3>2027 Forecast vs Historical</h3><canvas id="ch-cfc-fc"></canvas></div>
+        </div>
+        <div class="ch-card"><h3>Category Forecast Table</h3>
+          <div class="tw"><table class="rt" id="cfc-tbl"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CUSTOMER BEHAVIOUR PREDICTION ═══ -->
+    <div id="s-custpred" class="sec">
+      <div class="pg-title">🔄 Customer Behaviour Prediction</div>
+      <div class="pg-sub">Repeat-purchase likelihood, retention rate and engagement segments.</div>
+      <div class="disclaimer">⚠️ These are population-level statistical estimates. Individual customer behaviour may differ significantly. Do not use for individual-level targeting without additional data.</div>
+      <div id="cp-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="cp-body" style="display:none">
+        <div class="kpi-row" id="cp-kpis"></div>
+        <div class="ch-row c2">
+          <div class="ch-card"><h3>Customer Segments</h3><canvas id="ch-cp-seg"></canvas></div>
+          <div class="ch-card"><h3>Retention vs Churn Estimate</h3><canvas id="ch-cp-ret"></canvas></div>
+        </div>
+        <div class="ch-card"><h3>Behaviour Summary</h3><div id="cp-summary"></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ RISK ANALYSIS ═══ -->
+    <div id="s-risk" class="sec">
+      <div class="pg-title">⚠️ Business Risk Analysis</div>
+      <div class="pg-sub">Identified business risks with severity ratings and recommended actions.</div>
+      <div id="rsk-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="rsk-body" style="display:none">
+        <div class="kpi-row" id="rsk-kpis"></div>
+        <div class="ch-row c2" style="margin-bottom:18px">
+          <div class="ch-card"><h3>Risk Severity Distribution</h3><canvas id="ch-rsk-pie"></canvas></div>
+          <div class="ch-card" style="display:flex;align-items:center;justify-content:center">
+            <div id="rsk-meter" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="risk-grid" id="rsk-cards"></div>
+      </div>
+    </div>
+
+    <!-- ═══ AI RECOMMENDATIONS ═══ -->
+    <div id="s-recs" class="sec">
+      <div class="pg-title">🤖 AI Business Recommendations</div>
+      <div class="pg-sub">Data-driven recommendations with reasons and actions — generated from actual analytics.</div>
+      <div id="rec-ld" class="ld"><div class="sp"></div> Loading…</div>
+      <div id="rec-body" style="display:none">
+        <div class="kpi-row" id="rec-kpis"></div>
+        <div class="rec-grid" id="rec-cards"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+  <footer>RetailPulse BI 2027 &nbsp;|&nbsp; Powered by Python Linear Regression + Moving Average &nbsp;|&nbsp; All predictions are estimates only &nbsp;|&nbsp; <a href="index.html" style="color:var(--accent)">Analytics Dashboard</a></footer>
+</div><!-- /main -->
+
+<script>
+/* ════════════════════════════════
+   CONFIG
+════════════════════════════════ */
+const API  = "http://localhost:5001/api";
+const PAL  = ["#4f8ef7","#7c5cd8","#22c55e","#f59e0b","#ef4444","#06b6d4","#ec4899","#a855f7","#10b981","#f97316"];
+const PAL2 = ["#3b6fd4","#6d4fc2","#1a9e45","#c97a05","#c43030","#0592a8"];
+
+const TITLES = {
+  overview:"Business Overview",history:"Historical Analysis",
+  products:"Product Performance",customers:"Customer Insights",
+  orders:"Order Analysis",forecast:"Revenue Forecast 2027",
+  demand:"Product Demand Forecast",catforecast:"Category Forecast",
+  custpred:"Customer Behaviour",risk:"Risk Analysis",recs:"AI Recommendations"
+};
+
+let _loaded = {};
+const _charts = {};
+
+/* ════════════════════════════════
+   NAV
+════════════════════════════════ */
+function nav(name) {
+  document.querySelectorAll(".sec").forEach(s=>s.classList.remove("on"));
+  document.querySelectorAll(".sb-item").forEach(n=>n.classList.remove("active"));
+  document.getElementById("s-"+name).classList.add("on");
+  document.getElementById("n-"+name).classList.add("active");
+  document.getElementById("tb-title").textContent = TITLES[name]||name;
+  if (!_loaded[name]) loadSec(name);
+}
+
+/* ════════════════════════════════
+   HELPERS
+════════════════════════════════ */
+async function api(ep) {
+  const r = await fetch(API+ep, {signal:AbortSignal.timeout(10000)});
+  if (!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+function gbp(n,d=2){return n==null?"—":"£"+Number(n).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function num(n){return n==null?"—":Number(n).toLocaleString("en-GB")}
+function pct(n){return n==null?"—":n+"%"}
+function trendBadge(t){
+  if(!t) return "";
+  const cls=t.includes("increas")?"up":t.includes("declin")?"down":"flat";
+  const ico=cls==="up"?"↑":cls==="down"?"↓":"→";
+  return '<span class="trend '+cls+'">'+ico+" "+t+"</span>";
+}
+function mkChart(id,type,labels,datasets,opts={}){
+  if(_charts[id]) _charts[id].destroy();
+  const ctx=document.getElementById(id); if(!ctx) return;
+  _charts[id]=new Chart(ctx,{type,data:{labels,datasets},options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{position:(type==="pie"||type==="doughnut")?"right":"top",
+      labels:{color:"#8892a4",font:{size:11}}},
+      tooltip:{callbacks:{label:c=>{const v=c.parsed.y??c.raw;
+        return " "+Number(v).toLocaleString("en-GB",{maximumFractionDigits:2})}}}},
+    scales:(type==="pie"||type==="doughnut")?{}:{
+      x:{ticks:{color:"#8892a4",maxRotation:45},grid:{color:"#1e2235"}},
+      y:{ticks:{color:"#8892a4"},grid:{color:"#1e2235"}}
+    },...opts
+  }});
+}
+
+/* ════════════════════════════════
+   CONNECTION
+════════════════════════════════ */
+async function ping(){
+  try{
+    await api("/health");
+    document.getElementById("conn").classList.remove("off");
+    document.getElementById("conn-t").textContent="API Connected";
+    document.getElementById("ts").textContent="Updated "+new Date().toLocaleTimeString();
+  }catch{
+    document.getElementById("conn").classList.add("off");
+    document.getElementById("conn-t").textContent="API Offline";
+  }
+}
+
+/* ════════════════════════════════
+   SECTION LOADER DISPATCH
+════════════════════════════════ */
+async function loadSec(name){
+  _loaded[name]=true;
+  try{
+    if(name==="overview")  await loadOverview();
+    if(name==="history")   await loadHistory();
+    if(name==="products")  await loadProducts();
+    if(name==="customers") await loadCustomers();
+    if(name==="orders")    await loadOrders();
+    if(name==="forecast")  await loadForecast();
+    if(name==="demand")    await loadDemand();
+    if(name==="catforecast") await loadCatForecast();
+    if(name==="custpred")  await loadCustPred();
+    if(name==="risk")      await loadRisk();
+    if(name==="recs")      await loadRecs();
+  }catch(e){_loaded[name]=false;console.error(name,e)}
+}
+
+/* ════════════════════════════════
+   OVERVIEW
+════════════════════════════════ */
+async function loadOverview(){
+  const d = await api("/bi/overview");
+  document.getElementById("ov-ld").style.display="none";
+  document.getElementById("ov-body").style.display="";
+  document.getElementById("rec-badge").textContent = d.ai_recs_count||"—";
+
+  const trendC = d.revenue_trend?.includes("increas")?"#22c55e":d.revenue_trend?.includes("declin")?"#ef4444":"#8892a4";
+  document.getElementById("ov-kpis").innerHTML = [
+    ["Total Revenue","£"+Number(d.total_sales).toLocaleString("en-GB",{minimumFractionDigits:0,maximumFractionDigits:0}),"Actual delivered orders","#4f8ef7"],
+    ["Total Orders",num(d.total_orders),"Unique invoices","#7c5cd8"],
+    ["Customers",num(d.total_customers),"Unique buyers","#22c55e"],
+    ["Avg Order Value",gbp(d.avg_order_value),"Per invoice","#f59e0b"],
+    ["Revenue Trend",d.revenue_trend||"stable","Based on historical slope",trendC],
+    ["LR 2027 Forecast",gbp(d.lr_2027_total,0),"Linear Regression estimate","#06b6d4"],
+    ["Overall Risk",d.risk_overall,"Business risk level",d.risk_overall==="High"?"#ef4444":d.risk_overall==="Medium"?"#f59e0b":"#22c55e"],
+    ["AI Recommendations",d.ai_recs_count+" generated","From analytics engine","#7c5cd8"],
+  ].map(([l,v,s,c])=>`<div class="kpi" style="--kc:${c}"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`).join("");
+
+  document.getElementById("ov-hist").innerHTML = [
+    ["Total Sales Revenue",gbp(d.total_sales)],
+    ["Total Orders",num(d.total_orders)],
+    ["Unique Customers",num(d.total_customers)],
+    ["Avg Order Value",gbp(d.avg_order_value)],
+    ["Cancellation Rate",pct(d.cancel_rate_pct)],
+    ["Avg Customer Rating",d.avg_rating+"/5 (inferred)"],
+    ["Dataset Rows",num(d.total_rows)+" clean rows"],
+  ].map(([l,v])=>`<div class="ov-row"><span class="label">${l}</span><span class="val">${v}</span></div>`).join("");
+
+  const ch=d.change_lr_pct!==undefined?d.change_lr_pct:0;
+  document.getElementById("ov-fc").innerHTML = [
+    ["LR 2027 Revenue",gbp(d.lr_2027_total,0)],
+    ["MA 2027 Revenue",gbp(d.ma_2027_total,0)],
+    ["Hist. Annual Equiv.",gbp(d.hist_annual_equiv,0)],
+    ["Revenue Trend",trendBadge(d.revenue_trend)],
+    ["Retention Rate",pct(d.retention_rate_pct)+" multi-month"],
+    ["Repeat Likely",pct(d.repeat_likely_pct)+" of customers"],
+  ].map(([l,v])=>`<div class="ov-row"><span class="label">${l}</span><span class="val">${v}</span></div>`).join("");
+
+  const riskColor=d.risk_overall==="High"?"#ef4444":d.risk_overall==="Medium"?"#f59e0b":"#22c55e";
+  document.getElementById("ov-risk").innerHTML = [
+    ["Overall Risk Level",`<span style="color:${riskColor};font-weight:700">${d.risk_overall}</span>`],
+    ["Risk Score",d.risk_pct+"%"],
+    ["High-Severity Risks",d.risk_high_count+" identified"],
+    ["Recommendation","<a href='#' onclick='nav(\"risk\");return false' style='color:var(--accent)'>View full risk report →</a>"],
+  ].map(([l,v])=>`<div class="ov-row"><span class="label">${l}</span><span class="val">${v}</span></div>`).join("");
+
+  document.getElementById("ov-ai").innerHTML = `
+    <div class="ov-row"><span class="label">Total Recommendations</span><span class="val">${d.ai_recs_count} generated</span></div>
+    <div class="ov-row"><span class="label">Source</span><span class="val">RetailPulse Analytics Engine</span></div>
+    <div class="ov-row"><span class="label">Model</span><span class="val">Linear Regression + Moving Average</span></div>
+    <div class="ov-row"><span class="label">Data Points</span><span class="val">${num(d.total_rows)} clean rows</span></div>
+    <div class="ov-row"><span class="label">View Recommendations</span><span class="val"><a href="#" onclick="nav('recs');return false" style="color:var(--accent)">Open AI Recs →</a></span></div>
+  `;
+}
+
+/* ════════════════════════════════
+   HISTORICAL
+════════════════════════════════ */
+async function loadHistory(){
+  const [dash,monthly,cats,prods,cities] = await Promise.all([
+    api("/dashboard"),api("/monthly"),api("/categories"),api("/products?top=5"),api("/cities")
+  ]);
+  document.getElementById("hist-ld").style.display="none";
+  document.getElementById("hist-body").style.display="";
+
+  document.getElementById("hist-kpis").innerHTML=[
+    ["Total Revenue","£"+Number(dash.total_sales).toLocaleString("en-GB",{maximumFractionDigits:0}),"#4f8ef7"],
+    ["Orders",num(dash.total_orders),"#7c5cd8"],
+    ["Customers",num(dash.total_customers),"#22c55e"],
+    ["AOV",gbp(dash.avg_order_value),"#f59e0b"],
+    ["Cancel Rate",dash.cancel_rate_pct+"%","#ef4444"],
+    ["Avg Rating",dash.avg_rating+"/5","#06b6d4"],
+  ].map(([l,v,c])=>`<div class="kpi" style="--kc:${c}"><div class="kl">${l}</div><div class="kv">${v}</div></div>`).join("");
+
+  mkChart("ch-hist-monthly","bar",monthly.map(m=>m.label),
+    [{label:"Revenue",data:monthly.map(m=>m.revenue),backgroundColor:PAL[0]+"bb",borderColor:PAL[0],borderWidth:2}]);
+  mkChart("ch-hist-cat","doughnut",cats.map(c=>c.category),
+    [{data:cats.map(c=>c.revenue),backgroundColor:PAL}]);
+  mkChart("ch-hist-prod","bar",prods.by_revenue.map(p=>p.product),
+    [{label:"Revenue",data:prods.by_revenue.map(p=>p.revenue),backgroundColor:PAL.slice(0,5)}]);
+  mkChart("ch-hist-country","bar",cities.map(c=>c.city),
+    [{label:"Revenue",data:cities.map(c=>c.revenue),backgroundColor:PAL2}]);
+}
+
+/* ════════════════════════════════
+   PRODUCTS
+════════════════════════════════ */
+async function loadProducts(){
+  const p = await api("/products?top=10");
+  document.getElementById("prod-ld").style.display="none";
+  document.getElementById("prod-body").style.display="";
+  mkChart("ch-prod-rev","bar",p.by_revenue.map(x=>x.product),
+    [{label:"Revenue",data:p.by_revenue.map(x=>x.revenue),backgroundColor:PAL}]);
+  mkChart("ch-prod-qty","bar",p.by_quantity.map(x=>x.product),
+    [{label:"Units",data:p.by_quantity.map(x=>x.quantity),backgroundColor:PAL2}]);
+  const qty={};p.by_quantity.forEach(x=>qty[x.product]=x.quantity);
+  document.getElementById("prod-tbl").innerHTML=
+    "<thead><tr><th>#</th><th>Product</th><th class='num'>Revenue</th><th class='num'>Units</th></tr></thead>"+
+    "<tbody>"+p.by_revenue.map((x,i)=>
+      `<tr><td class='rk'>${i+1}</td><td>${x.product}</td><td class='num'>${gbp(x.revenue)}</td><td class='num'>${num(qty[x.product]||0)}</td></tr>`
+    ).join("")+"</tbody>";
+}
+
+/* ════════════════════════════════
+   CUSTOMERS
+════════════════════════════════ */
+async function loadCustomers(){
+  const [cust,pays] = await Promise.all([api("/customers?top=10"),api("/payments")]);
+  document.getElementById("cust-ld").style.display="none";
+  document.getElementById("cust-body").style.display="";
+  document.getElementById("cust-kpis").innerHTML=[
+    ["Customers",num(cust.total_customers),"#22c55e"],
+    ["Avg Order Value",gbp(cust.avg_order_value),"#f59e0b"],
+    ["Avg Rating",cust.overall_avg_rating+"/5","#06b6d4"],
+  ].map(([l,v,c])=>`<div class="kpi" style="--kc:${c}"><div class="kl">${l}</div><div class="kv">${v}</div></div>`).join("");
+
+  const freq=cust.freq_distribution;
+  mkChart("ch-c-freq","doughnut",Object.keys(freq),[{data:Object.values(freq),backgroundColor:PAL}]);
+  mkChart("ch-c-pay","pie",pays.map(p=>p.method),[{data:pays.map(p=>p.count),backgroundColor:PAL2}]);
+  mkChart("ch-c-country","bar",cust.country_customers.slice(0,8).map(c=>c.country),
+    [{label:"Customers",data:cust.country_customers.slice(0,8).map(c=>c.count),backgroundColor:PAL[0]+"bb"}]);
+  document.getElementById("cust-tbl").innerHTML=
+    "<thead><tr><th>#</th><th>Customer ID</th><th class='num'>Total Spend</th></tr></thead>"+
+    "<tbody>"+cust.top_customers.map((c,i)=>
+      `<tr><td class='rk'>${i+1}</td><td>${c.customer_id}</td><td class='num'>${gbp(c.total_spend)}</td></tr>`
+    ).join("")+"</tbody>";
+}
+
+/* ════════════════════════════════
+   ORDERS
+════════════════════════════════ */
+async function loadOrders(){
+  const o = await api("/orders");
+  document.getElementById("ord-ld").style.display="none";
+  document.getElementById("ord-body").style.display="";
+  document.getElementById("ord-kpis").innerHTML=[
+    ["Delivered",num(o.delivered_lines),"order lines","#22c55e"],
+    ["Cancelled",num(o.cancelled_lines),"order lines","#ef4444"],
+    ["Returned",num(o.returned_lines),"negative-qty","#f59e0b"],
+    ["Cancel Rate",o.cancellation_rate_pct+"%","of invoices","#ef4444"],
+    ["Revenue Lost","£"+Number(o.cancelled_revenue_lost).toLocaleString("en-GB",{maximumFractionDigits:0}),"from cancellations","#f59e0b"],
+  ].map(([l,v,s,c])=>`<div class="kpi" style="--kc:${c}"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`).join("");
+  mkChart("ch-ord-status","doughnut",["Delivered","Cancelled","Returned"],
+    [{data:[o.delivered_lines,o.cancelled_lines-o.returned_lines,o.returned_lines],backgroundColor:["#22c55e","#ef4444","#f59e0b"]}]);
+  const bd=o.monthly_breakdown;
+  if(_charts["ch-ord-monthly"]) _charts["ch-ord-monthly"].destroy();
+  _charts["ch-ord-monthly"]=new Chart(document.getElementById("ch-ord-monthly"),{
+    type:"bar",data:{labels:bd.map(m=>m.label),datasets:[
+      {label:"Delivered",data:bd.map(m=>m.delivered),backgroundColor:"#22c55e88",borderColor:"#22c55e",borderWidth:1},
+      {label:"Cancelled",data:bd.map(m=>m.cancelled),backgroundColor:"#ef444488",borderColor:"#ef4444",borderWidth:1}
+    ]},options:{responsive:true,plugins:{legend:{position:"top",labels:{color:"#8892a4"}}},
+      scales:{x:{ticks:{color:"#8892a4"},grid:{color:"#1e2235"}},y:{ticks:{color:"#8892a4"},grid:{color:"#1e2235"}}}}
+  });
+}
+
+/* ════════════════════════════════
+   FORECAST
+════════════════════════════════ */
+async function loadForecast(){
+  const d = await api("/bi/forecast/revenue");
+  document.getElementById("fc-ld").style.display="none";
+  document.getElementById("fc-body").style.display="";
+
+  const chg = d.change_lr_pct;
+  const chgColor = chg>=0?"#22c55e":"#ef4444";
+  document.getElementById("fc-banner").innerHTML=[
+    [d.hist_annual_equiv,"Historical Annual Equiv."],
+    [d.total_lr_2027,"LR 2027 Forecast"],
+    [d.total_ma_2027,"MA 2027 Forecast"],
+    [(chg>=0?"+":"")+chg+"%","vs Historical Baseline"],
+    [d.trend,"Revenue Trend"],
+    [d.r_squared!=null?d.r_squared:"—","R² Model Fit"],
+  ].map(([v,l])=>`<div class="fc-stat"><div class="fv">${typeof v==="number"&&v>100?gbp(v,0):v}</div><div class="fl">${l}</div></div>`).join('<div style="width:1px;background:var(--border);height:50px"></div>');
+
+  // Combined chart: historical actual + LR 2027 + MA 2027
+  const histD=await api("/bi/forecast/monthly");
+  const histLbls = histD.historical.labels;
+  const histRevs = histD.historical.revenues;
+  const lr2027   = d.lr_2027;
+  const ma2027   = d.ma_2027;
+  const fcLbls   = d.forecast_months;
+
+  if(_charts["ch-fc-main"]) _charts["ch-fc-main"].destroy();
+  _charts["ch-fc-main"]=new Chart(document.getElementById("ch-fc-main"),{
+    type:"line",
+    data:{
+      labels:[...histLbls,...fcLbls],
+      datasets:[
+        {label:"Historical Revenue",data:[...histRevs,...new Array(12).fill(null)],
+          borderColor:"#4f8ef7",backgroundColor:"#4f8ef720",fill:true,tension:.4,pointRadius:5,borderWidth:2},
+        {label:"LR 2027 Forecast",data:[...new Array(histLbls.length).fill(null),...lr2027],
+          borderColor:"#22c55e",backgroundColor:"#22c55e15",fill:true,tension:.3,
+          pointRadius:4,borderWidth:2,borderDash:[],},
+        {label:"MA 2027 Forecast",data:[...new Array(histLbls.length).fill(null),...ma2027],
+          borderColor:"#f59e0b",backgroundColor:"transparent",tension:.3,
+          pointRadius:4,borderWidth:2,borderDash:[6,4]},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:"top",labels:{color:"#8892a4"}}},
+      scales:{
+        x:{ticks:{color:"#8892a4",maxRotation:45},grid:{color:"#1e2235"}},
+        y:{ticks:{color:"#8892a4",callback:v=>"£"+Number(v).toLocaleString("en-GB")},grid:{color:"#1e2235"}}
+      }
+    }
+  });
+
+  mkChart("ch-fc-lr","bar",fcLbls,[{label:"LR Forecast",data:lr2027,backgroundColor:"#22c55e88",borderColor:"#22c55e",borderWidth:1}]);
+  mkChart("ch-fc-ma","bar",fcLbls,[{label:"MA Forecast",data:ma2027,backgroundColor:"#f59e0b88",borderColor:"#f59e0b",borderWidth:1}]);
+
+  document.getElementById("fc-tbl").innerHTML=
+    "<thead><tr><th>Month</th><th class='num'>LR Forecast</th><th class='num'>MA Forecast</th><th class='num'>Diff (LR-MA)</th></tr></thead>"+
+    "<tbody>"+fcLbls.map((m,i)=>{
+      const diff=round2(lr2027[i]-ma2027[i]);
+      return `<tr><td>${m}</td><td class='num'>${gbp(lr2027[i])}</td><td class='num'>${gbp(ma2027[i])}</td><td class='num' style="color:${diff>=0?'#22c55e':'#ef4444'}">${diff>=0?'+':''}${gbp(diff)}</td></tr>`;
+    }).join("")+"</tbody>"+
+    `<tfoot><tr style="font-weight:700"><td>TOTAL 2027</td><td class='num'>${gbp(d.total_lr_2027)}</td><td class='num'>${gbp(d.total_ma_2027)}</td><td class='num' style="color:${d.total_lr_2027>=d.total_ma_2027?'#22c55e':'#ef4444'}">Δ ${gbp(round2(d.total_lr_2027-d.total_ma_2027))}</td></tr></tfoot>`;
+}
+function round2(n){return Math.round(n*100)/100}
+
+/* ════════════════════════════════
+   DEMAND
+════════════════════════════════ */
+async function loadDemand(){
+  const d = await api("/bi/forecast/products");
+  document.getElementById("dem-ld").style.display="none";
+  document.getElementById("dem-body").style.display="";
+  const all=d.all_products;
+  mkChart("ch-dem-top","bar",d.top_products.map(p=>p.product),
+    [{label:"2027 Forecast Units",data:d.top_products.map(p=>p.forecast_2027_qty),
+      backgroundColor:PAL.slice(0,5)}]);
+  const trends={};
+  all.forEach(p=>{trends[p.trend]=(trends[p.trend]||0)+1});
+  mkChart("ch-dem-trend","doughnut",Object.keys(trends),[{data:Object.values(trends),backgroundColor:PAL}]);
+  document.getElementById("dem-tbl").innerHTML=
+    "<thead><tr><th>#</th><th>Product</th><th class='num'>Revenue</th><th class='num'>Total Units</th><th>Trend</th><th class='num'>2027 Est. Units</th></tr></thead>"+
+    "<tbody>"+all.map((p,i)=>
+      `<tr><td class='rk'>${i+1}</td><td>${p.product}</td><td class='num'>${gbp(p.total_revenue)}</td>
+       <td class='num'>${num(p.total_qty)}</td><td>${trendBadge(p.trend)}</td>
+       <td class='num'>${num(p.forecast_2027_qty)}</td></tr>`
+    ).join("")+"</tbody>";
+}
+
+/* ════════════════════════════════
+   CATEGORY FORECAST
+════════════════════════════════ */
+async function loadCatForecast(){
+  const cats=await api("/bi/forecast/categories");
+  document.getElementById("cfc-ld").style.display="none";
+  document.getElementById("cfc-body").style.display="";
+  mkChart("ch-cfc-hist","bar",cats.map(c=>c.category),
+    [{label:"Historical Revenue",data:cats.map(c=>c.total_revenue),backgroundColor:PAL}]);
+  if(_charts["ch-cfc-fc"]) _charts["ch-cfc-fc"].destroy();
+  _charts["ch-cfc-fc"]=new Chart(document.getElementById("ch-cfc-fc"),{
+    type:"bar",
+    data:{labels:cats.map(c=>c.category),datasets:[
+      {label:"Historical",data:cats.map(c=>c.total_revenue),backgroundColor:"#4f8ef788"},
+      {label:"2027 LR Forecast",data:cats.map(c=>c.forecast_2027),backgroundColor:"#22c55e88"}
+    ]},options:{responsive:true,plugins:{legend:{position:"top",labels:{color:"#8892a4"}}},
+      scales:{x:{ticks:{color:"#8892a4"},grid:{color:"#1e2235"}},y:{ticks:{color:"#8892a4",callback:v=>"£"+Number(v).toLocaleString("en-GB")},grid:{color:"#1e2235"}}}}
+  });
+  document.getElementById("cfc-tbl").innerHTML=
+    "<thead><tr><th>#</th><th>Category</th><th class='num'>Historical Revenue</th><th>Trend</th><th class='num'>2027 Forecast</th><th class='num'>Change</th></tr></thead>"+
+    "<tbody>"+cats.map((c,i)=>{
+      const chg=c.total_revenue>0?round2((c.forecast_2027-c.total_revenue)/c.total_revenue*100):0;
+      return `<tr><td class='rk'>${i+1}</td><td>${c.category}</td><td class='num'>${gbp(c.total_revenue)}</td>
+              <td>${trendBadge(c.trend)}</td><td class='num'>${gbp(c.forecast_2027)}</td>
+              <td class='num' style="color:${chg>=0?'#22c55e':'#ef4444'}">${chg>=0?'+':''}${chg}%</td></tr>`;
+    }).join("")+"</tbody>";
+}
+
+/* ════════════════════════════════
+   CUSTOMER BEHAVIOUR PREDICTION
+════════════════════════════════ */
+async function loadCustPred(){
+  const d=await api("/bi/customers/behaviour");
+  document.getElementById("cp-ld").style.display="none";
+  document.getElementById("cp-body").style.display="";
+  document.getElementById("cp-kpis").innerHTML=[
+    ["Total Customers",num(d.total_customers),"unique buyers","#4f8ef7"],
+    ["Retention Rate",pct(d.retention_rate_pct),"multi-month buyers","#22c55e"],
+    ["Repeat Likely",pct(d.repeat_likely_pct),"of customers","#06b6d4"],
+    ["Avg Active Months",d.avg_active_months,"per customer","#f59e0b"],
+  ].map(([l,v,s,c])=>`<div class="kpi" style="--kc:${c}"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`).join("");
+  const segs=d.segments;
+  mkChart("ch-cp-seg","doughnut",
+    ["One-time","Occasional (2)","Regular (3–4)","Loyal (5+)"],
+    [{data:[segs.one_time,segs.occasional,segs.regular,segs.loyal],backgroundColor:["#ef4444","#f59e0b","#4f8ef7","#22c55e"]}]);
+  mkChart("ch-cp-ret","doughnut",
+    ["Multi-month buyers","Single-month only"],
+    [{data:[round2(d.retention_rate_pct),round2(100-d.retention_rate_pct)],backgroundColor:["#22c55e","#ef4444"]}]);
+  document.getElementById("cp-summary").innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;padding-top:4px">
+      <div class="ov-card"><h3 style="color:#22c55e">✅ Retention Signals</h3>
+        <p style="font-size:.84rem;line-height:1.65;margin-top:8px">${d.retention_rate_pct}% of customers purchased across multiple months — indicating repeat buying behaviour. ${d.repeat_likely_pct}% are classified as likely repeat purchasers based on purchase frequency.</p>
+      </div>
+      <div class="ov-card"><h3 style="color:#f59e0b">⚠️ Churn Risk</h3>
+        <p style="font-size:.84rem;line-height:1.65;margin-top:8px">${d.single_month_pct}% of customers are single-month buyers — the highest churn risk segment. These ${segs.one_time} one-time customers have not placed a second order and may be lost without a retention campaign.</p>
+      </div>
+      <div class="ov-card"><h3 style="color:#06b6d4">📊 Note on Predictions</h3>
+        <p style="font-size:.84rem;line-height:1.65;margin-top:8px">${d.note}</p>
+      </div>
+    </div>`;
+}
+
+/* ════════════════════════════════
+   RISK
+════════════════════════════════ */
+async function loadRisk(){
+  const d=await api("/bi/risk");
+  document.getElementById("rsk-ld").style.display="none";
+  document.getElementById("rsk-body").style.display="";
+  document.getElementById("rsk-kpis").innerHTML=[
+    ["Overall Risk",d.overall,"business risk level",d.overall==="High"?"#ef4444":d.overall==="Medium"?"#f59e0b":"#22c55e"],
+    ["Risk Score",d.risk_pct+"%","composite score","#f59e0b"],
+    ["High Severity",d.high_count,"risks identified","#ef4444"],
+    ["Medium Severity",d.medium_count,"risks identified","#f59e0b"],
+    ["Low Severity",d.low_count,"risks identified","#22c55e"],
+  ].map(([l,v,s,c])=>`<div class="kpi" style="--kc:${c}"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`).join("");
+  mkChart("ch-rsk-pie","doughnut",["High","Medium","Low"],
+    [{data:[d.high_count,d.medium_count,d.low_count],backgroundColor:["#ef4444","#f59e0b","#22c55e"]}]);
+  const rColor=d.overall==="High"?"#ef4444":d.overall==="Medium"?"#f59e0b":"#22c55e";
+  document.getElementById("rsk-meter").innerHTML=`
+    <div style="text-align:center;padding:20px">
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">COMPOSITE RISK SCORE</div>
+      <div style="font-size:3rem;font-weight:800;color:${rColor}">${d.risk_pct}%</div>
+      <div style="font-size:.88rem;color:${rColor};margin-top:4px">${d.overall} Risk Level</div>
+      <div class="risk-meter" style="margin-top:16px">
+        <div class="risk-bar-bg">
+          <div class="risk-bar-fill" style="width:${d.risk_pct}%;background:${rColor}"></div>
+        </div>
+      </div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:8px">${d.summary}</div>
+    </div>`;
+  document.getElementById("rsk-cards").innerHTML=d.risks.map(r=>`
+    <div class="risk-card ${r.severity.toLowerCase()}">
+      <div class="risk-title">${r.title} <span class="sev ${r.severity}">${r.severity}</span>
+        <span style="margin-left:auto;font-size:.8rem;color:var(--muted)">${r.id}</span></div>
+      <div style="font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:6px">Impact: ${r.value}</div>
+      <div class="risk-impact">${r.impact}</div>
+      <div class="risk-action">💡 ${r.action}</div>
+    </div>`).join("");
+}
+
+/* ════════════════════════════════
+   AI RECOMMENDATIONS
+════════════════════════════════ */
+async function loadRecs(){
+  const recs=await api("/bi/recommendations");
+  document.getElementById("rec-ld").style.display="none";
+  document.getElementById("rec-body").style.display="";
+  const high=recs.filter(r=>r.priority==="High").length;
+  const med=recs.filter(r=>r.priority==="Medium").length;
+  const low=recs.filter(r=>r.priority==="Low").length;
+  document.getElementById("rec-kpis").innerHTML=[
+    [recs.length+"","Total Recommendations","generated from analytics","#4f8ef7"],
+    [high,"High Priority","immediate action needed","#ef4444"],
+    [med,"Medium Priority","plan within 30 days","#f59e0b"],
+    [low,"Low Priority","monitor and review","#22c55e"],
+  ].map(([v,l,s,c])=>`<div class="kpi" style="--kc:${c}"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`).join("");
+  document.getElementById("rec-cards").innerHTML=recs.map((r,i)=>`
+    <div class="rec-card ${r.priority}">
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px">
+        <span class="rec-num">${i+1}</span>
+        <div style="flex:1">
+          <div class="rec-title">${r.title}</div>
+          <div style="display:flex;gap:6px;margin-top:4px">
+            <span class="sev ${r.priority}">${r.priority}</span>
+            <span class="rec-cat">${r.category}</span>
+            <span style="font-size:.68rem;color:var(--muted)">${r.id}</span>
+          </div>
+        </div>
+      </div>
+      <div class="rec-reason">📊 <strong>Why:</strong> ${r.reason}</div>
+      <div class="rec-action">💡 <strong>Action:</strong> ${r.action}</div>
+    </div>`).join("");
+}
+
+/* ════════════════════════════════
+   BOOT
+════════════════════════════════ */
+ping();
+setInterval(ping,30000);
+loadSec("overview");
+</script>
+</body>
+</html>
